@@ -15,7 +15,6 @@ sudo dnf install make avr-gcc avr-gcc-c++ avr-binutils avr-libc avrdude
 From the repository root, run
 
 ```sh
-cd psnee-src
 make buile
 ```
 
@@ -25,7 +24,7 @@ The default firmware image is `build/attiny25/SCPH_xxx2/psnee.hex`. Both `make` 
 make buile MCU=attiny85 CONSOLE=SCPH_xxx2
 ```
 
-The build uses 8 MHz for ATtiny25/45/85 and 16 MHz for ATmega168/328-series and ATmega32U4 targets. The board’s oscillator and clock configuration must match. See the profile list at the top of [psnee.cpp](psnee.cpp) for the available console models. Profiles requiring a BIOS patch need an ATmega. The optional serial debug monitor requires Arduino libraries and is disabled in this standalone build.
+The build uses 8 MHz for ATtiny25/45/85 and 16 MHz for ATmega168/328-series and ATmega32U4 targets. The board’s oscillator and clock configuration must match. See the profile list at the top of [PSNee/psnee.cpp](PSNee/psnee.cpp) for the available console models. Profiles requiring a BIOS patch need an ATmega. The optional serial debug monitor requires Arduino libraries and is disabled in this standalone build.
 
 ## Flash with AVRDUDE
 
