@@ -1,41 +1,52 @@
-# PSNee V9.0
-PSNee is compatible with all retail PlayStation 1 models and various AVR microcontrollers.   
+# Build and flash PSNee on Fedora
 
-## For all useful information, please consult the [Wiki](https://github.com/kalymos/PsNee/wiki).
+This directory contains a standalone copy of the PSNee firmware. It builds with Fedora’s AVR GCC toolchain and avr-libc. The default target is an **ATtiny25 running at 8 MHz**, with the status LED enabled and the generic PAL profile (`SCPH_xxx2`).
 
-![Logo](/images/PSNee-9.0-logo.png)
+For a PAL SCPH-102, the default sends only the European disc authentication string (SCEE) to the CD controller and leaves the console BIOS and video mode alone. The optional `CONSOLE=SCPH_102` profile also enables a BIOS patch for imports, which this firmware implements on ATmega targets.
 
-## Features
-- **Disc Region Protection:** Removes region locks.
-- **BIOS Patching:** Provides enhanced compatibility.
-- **Board Support:** Custom boards manager to simplify fuse settings and hardware configuration.
+## Install the tools
 
-> [!IMPORTANT]
-> **Video Signal Note:** This modchip does not handle PAL/NTSC video signal conversion. Playing games from a different region may result in an incorrect display (e.g., NTSC games on early PAL consoles, or PAL games on NTSC-U/C or NTSC-J consoles).
->
-> European models from SCPH-5502 to SCPH-9002 typically handle NTSC signals correctly. However, **SCPH-102** requires a BIOS patch to support it.
->
-> See the Example of a distorted image at the bottom of the page.
+```sh
+sudo dnf install make avr-gcc avr-gcc-c++ avr-binutils avr-libc avrdude
+```
 
-## Supported Hardware (AVR)
-- **ATmega328(A/P/PA)** @16MHz  
-- **ATmega168(A/P/PA)** @16MHz
-- **ATmega32U4** @16MHz
-- **ATtiny25/45/85** @8MHz *(No BIOS patch support!)*
+## Build
 
-> [!CAUTION]
-> **SCPH-7000 NTSF J (BIOS Patch & Memory Cards):** 
-> On SCPH-7000 models, the BIOS patch has an issue with memory cards. The only way to bypass it is to install a switch on the mod to disable the BIOS patch. This is done according to the available diagram.
+From the repository root, run
 
----
+```sh
+cd psnee-src
+make buile
+```
 
-### Example of a distorted image 
-*Typical result when playing a game from a different region without a signal converter.*  
-![gray](images/issue/gray-screens.png)
+The default firmware image is `build/attiny25/SCPH_xxx2/psnee.hex`. Both `make` and `make build` also build it. To select hardware, pass the AVR part name and the console profile on the command line. For example, to build for an 8 MHz ATtiny85 and a generic PAL console, run
 
-### Verified Hardware (Personal Test Collection)
-![test](https://github.com/kalymos/PsNee/blob/master/images/my%20test%20material/test-mat.png)
-*From left to right: NTSC-J, PAL, and NTSC-U/C & Asia models.*
+```sh
+make buile MCU=attiny85 CONSOLE=SCPH_xxx2
+```
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/B0B81WGP0Z)
+The build uses 8 MHz for ATtiny25/45/85 and 16 MHz for ATmega168/328-series and ATmega32U4 targets. The board’s oscillator and clock configuration must match. See the profile list at the top of [psnee.cpp](psnee.cpp) for the available console models. Profiles requiring a BIOS patch need an ATmega. The optional serial debug monitor requires Arduino libraries and is disabled in this standalone build.
 
+## Flash with AVRDUDE
+
+Connect a USBasp to the target’s ISP pins (MOSI, MISO, SCK, RESET, GND and target voltage). Check the target part number before programming. ISP flashing replaces the existing firmware, including an installed Arduino bootloader. Configure the target clock and reset-vector fuses for the board and application beforehand, especially when repurposing a bootloader-equipped board. The flash target programs and verifies flash memory only.
+
+For the default ATtiny25 and USBasp, run
+
+```sh
+make flash
+```
+
+Repeat any `MCU` and `CONSOLE` settings from your build. The flash target builds the selected image if needed. For the ATtiny85 example above, run
+
+```sh
+make flash MCU=attiny85 CONSOLE=SCPH_xxx2
+```
+
+For an Arduino running the ArduinoISP sketch, set the programmer protocol, serial device and baud rate to match the programmer. For example, with the default firmware target, run
+
+```sh
+make flash PROGRAMMER=stk500v1 PORT=/dev/ttyACM0 BAUD=19200
+```
+
+Use `make -n flash` with the same options to preview the commands. Use `make clean` to remove generated images for all profiles.

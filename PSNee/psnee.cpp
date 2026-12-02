@@ -129,6 +129,9 @@
  *                        pointer and variable section
  *******************************************************************************************************************/
 
+#include <avr/io.h>
+#include <avr/interrupt.h>
+
 #include "MCU.h"
 #include "settings.h"
 
